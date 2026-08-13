@@ -59,6 +59,9 @@ def manager_init() -> None:
     if default_value is not None and params.get(k) is None:
       params.put(k, default_value, block=True)
 
+  # Custom fork: keep auto-updates OFF so local MG customizations are never overwritten
+  params.put_bool("DisableUpdates", True, block=True)
+
   # Create folders needed for msgq
   try:
     os.mkdir(Paths.shm_path())
