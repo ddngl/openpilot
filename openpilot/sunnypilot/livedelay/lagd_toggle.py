@@ -33,6 +33,15 @@ class LagdToggle:
       self.params.put("LagdValueCache", self.lag)
       return
 
+    # Only trust the live estimate once it has actually converged and is in a
+    # sane range. Until then the estimator reports lateralDelay ~= 0 with
+    # status "unestimated"; feeding that 0 to the model/controller removes all
+    # steer-delay compensation and makes the car overshoot and weave in curves
+    # (observed on MG Marvel R: status stayed "unestimated" for a full drive).
+    # Fall back to the car's fixed steerActuatorDelay in that case.
     lateral_delay = lag_msg.liveDelay.lateralDelay
-    self.lag = lateral_delay
+    if lag_msg.liveDelay.status == 'estimated' and 0.05 <= lateral_delay <= 0.6:
+      self.lag = lateral_delay
+    else:
+      self.lag = self.CP.steerActuatorDelay
     self.params.put("LagdValueCache", self.lag)
